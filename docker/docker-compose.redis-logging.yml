@@ -1,0 +1,44 @@
+version: "3.9"
+services:
+  redis:
+    image: redis:7.2-alpine
+    container_name: a2a-redis
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  log-receiver:
+    image: mendhak/http-https-echo:34
+    container_name: a2a-log-receiver
+    ports:
+      - "8088:8080"
+
+  a2a-gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.a2a-gateway
+    container_name: a2a-gateway
+    environment:
+      APP_INFRA_CONFIG_PATH: /app/config/infra.yaml
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      LOG_REMOTE_HTTP_ENABLED: "true"
+      LOG_REMOTE_HTTP_ENDPOINT: "http://log-receiver:8080/logs"
+    ports:
+      - "3000:3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      log-receiver:
+        condition: service_started
+
+volumes:
+  redis-data:

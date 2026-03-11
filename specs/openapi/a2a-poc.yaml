@@ -1,0 +1,63 @@
+openapi: 3.1.0
+info:
+  title: A2A PoC Gateway API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /a2a/hello:
+    post:
+      summary: A2A hello 与能力协商
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [protocolVersion, traceId, preferredProvider]
+              properties:
+                protocolVersion:
+                  type: string
+                traceId:
+                  type: string
+                preferredProvider:
+                  type: string
+                  examples: [qwen, openai, kimi]
+      responses:
+        "200":
+          description: ok
+  /a2a/task:
+    post:
+      summary: 提交 A2A 推理任务
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [traceId, sessionId, stage, provider, messages]
+              properties:
+                traceId:
+                  type: string
+                sessionId:
+                  type: string
+                stage:
+                  type: string
+                provider:
+                  type: string
+                  examples: [qwen, openai, kimi]
+                messages:
+                  type: array
+                  items:
+                    type: object
+                    required: [role, content]
+                    properties:
+                      role:
+                        type: string
+                      content:
+                        type: string
+      responses:
+        "200":
+          description: ok
+        "500":
+          description: runtime error

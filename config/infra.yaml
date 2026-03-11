@@ -1,0 +1,48 @@
+redis:
+  mode: standalone
+  timeoutMs: 3000
+  host: 127.0.0.1
+  port: 6379
+  db: 0
+  keyPrefix: "a2a:"
+  poolSize: 4
+  persistence:
+    mode: mixed
+    rdb:
+      save: "900 1"
+      dir: "./.redis-data"
+      dbFileName: "dump.rdb"
+      intervalMinutes: 15
+    aof:
+      appendOnly: true
+      appendFsSync: everysec
+      dir: "./.redis-data"
+      fileName: "appendonly.aof"
+logging:
+  level: INFO
+  queueLimit: 100000
+  flushIntervalMs: 10
+  channels:
+    console:
+      enabled: true
+    file:
+      enabled: true
+      directory: "./logs"
+      fileBaseName: "a2a-gateway"
+      maxFileSizeMB: 100
+      retentionDays: 30
+      compressArchive: true
+    syslog:
+      enabled: false
+      host: "127.0.0.1"
+      port: 514
+      protocol: udp4
+    remoteHttp:
+      enabled: false
+      endpoint: "http://127.0.0.1:8088/logs"
+      timeoutMs: 3000
+      headers: {}
+  redact:
+    enabled: true
+    customPatterns: []
+
